@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>商机详情抽屉原型 · 示例·新能源电池材料上游原料对接</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:13px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+color:#1f2329;background:#f3f4f6}
+.wrap{padding:16px}
+.drawer{width:720px;background:#fff;border:1px solid #dcdfe6;border-radius:8px;overflow:hidden}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eceef1}
+.hd h2{margin:0;font-size:16px}
+.sec{padding:14px 16px;border-bottom:1px solid #eceef1}
+.sec:last-child{border-bottom:0}
+.sec>h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.sec>h3 .n{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;
+background:#e8f3ff;color:#1668dc;border-radius:50%;font-size:12px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px}
+.kv dt{color:#646a73}.kv dd{margin:0}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid #eceef1;padding:8px 6px;text-align:left;font-size:12px}
+.tbl th{color:#646a73;font-weight:500;background:#fafbfc}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;background:#f2f3f5;font-size:12px;margin-right:6px}
+.btn{display:inline-block;padding:4px 12px;border:1px solid #dcdfe6;border-radius:6px;background:#fff;
+cursor:pointer;font-size:12px}
+.btn.primary{background:#1668dc;border-color:#1668dc;color:#fff}
+.btn.dis,.btn[disabled]{opacity:.45;cursor:not-allowed;background:#f5f6f7;color:#9aa0a6}
+.ro{display:none;margin-left:8px;color:#d4380d;font-size:12px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 14px 18px;border-left:2px solid #eceef1}
+.tl li:last-child{border-left-color:transparent}
+.tl li:before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;
+background:#1668dc}
+.tl .k{font-weight:600}.tl .m{color:#646a73;font-size:12px}
+.frame{display:none;margin-top:12px;border:1px dashed #dcdfe6;border-radius:8px;padding:12px}
+.frame.on{display:block}
+.empty{color:#646a73;padding:16px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{padding:2px 10px;border:1px solid #dcdfe6;border-radius:12px;font-size:12px;cursor:pointer;background:#fff}
+.pill.on{background:#e8f3ff;border-color:#1668dc;color:#1668dc}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);align-items:center;justify-content:center}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:8px;padding:16px;width:360px}
+.modal h4{margin:0 0 12px}
+.err{color:#d4380d}
+</style></head>
+<body data-current-viewer="owner" data-cand-count="4">
+
+<div class="wrap">
+  <div class="bar">视角：<button class="pill on" data-viewer="owner">负责员工</button><button class="pill" data-viewer="collab">协作员工</button><button class="pill" data-viewer="other">非负责员工</button><span class="ro" id="roHint" style="display:none">仅负责员工可编辑</span></div>
+  <div class="drawer" id="drawer" data-width="720" data-page="WB-OPP-DRAWER" data-path="/opportunities/:id">
+    <div class="hd"><h2>商机详情 · <span id="stageText" data-stage="洽谈中">洽谈中</span></h2>
+      <div><button class="btn" data-act="0">编辑基本信息</button><button class="btn" data-act="1">推进阶段</button><button class="btn" data-act="2">添加跟进记录</button><button class="btn" data-act="3">关闭商机</button><button class="btn" data-act="close">关闭商机</button></div></div>
+    <section class="sec" data-sec="basic"><h3><span class="n">1</span>基本信息</h3><div class="kv"><dt>商机标题</dt><dd data-basic="title">示例·新能源电池材料上游原料对接</dd><dt>需求方企业与联系人</dt><dd data-basic="demander">示例新材料科技有限公司 / 联系人 示例张工</dd><dt>需求类型</dt><dd data-basic="need_type">供应链对接</dd><dt>需求描述</dt><dd data-basic="need_desc">需在 30 天内找到磷酸铁锂前驱体的稳定供应方，月需求约 40 吨，要求可提供批次检测报告。</dd><dt>期望完成时间</dt><dd data-basic="due_date">2026-03-31</dd><dt>来源</dt><dd data-basic="source">会员提交</dd></div></section><section class="sec" data-sec="supply"><h3><span class="n">2</span>候选供给方</h3><table class="tbl" id="candTable"><thead><tr><th>候选企业</th><th>匹配理由（员工手动标注）</th><th>状态</th><th>操作</th></tr></thead><tbody id="candBody"><tr data-cand="示例化工一厂" data-cand-status="候选"><td>示例化工一厂</td><td><span class="tag">同产业链上游</span></td><td data-cand-status-text>候选</td><td><button class="btn" data-refer="示例化工一厂">引荐</button> <button class="btn" data-exclude="示例化工一厂">排除</button></td></tr><tr data-cand="示例材料二厂" data-cand-status="候选"><td>示例材料二厂</td><td><span class="tag">有同类合作案例</span></td><td data-cand-status-text>候选</td><td><button class="btn" data-refer="示例材料二厂">引荐</button> <button class="btn" data-exclude="示例材料二厂">排除</button></td></tr><tr data-cand="示例新材三厂" data-cand-status="候选"><td>示例新材三厂</td><td><span class="tag">同园区邻近</span></td><td data-cand-status-text>候选</td><td><button class="btn" data-refer="示例新材三厂">引荐</button> <button class="btn" data-exclude="示例新材三厂">排除</button></td></tr><tr data-cand="示例资源四厂" data-cand-status="候选"><td>示例资源四厂</td><td><span class="tag">需求互补</span></td><td data-cand-status-text>候选</td><td><button class="btn" data-refer="示例资源四厂">引荐</button> <button class="btn" data-exclude="示例资源四厂">排除</button></td></tr></tbody></table></section><section class="sec" data-sec="thread"><h3><span class="n">3</span>撮合记录</h3><ul class="tl" id="threadList"></ul></section><section class="sec" data-sec="people"><h3><span class="n">4</span>参与人</h3><ul id="peopleList"><li>负责员工：<b data-owner>示例业务员甲</b></li><li>协作员工：示例业务员乙</li></ul></section><section class="sec" data-sec="attach"><h3><span class="n">5</span>附件</h3><table class="tbl"><thead><tr><th>文件名</th><th>大小</th><th>上传人</th><th>时间</th></tr></thead><tbody><tr><td>需求说明.docx</td><td>38 KB</td><td>示例张工</td><td>2026-03-01</td></tr></tbody></table></section>
+    <div class="sec"><h3><span class="n">＋</span>状态帧</h3>
+      <div class="bar"><button class="pill" data-state="no_candidate">暂无候选企业</button><button class="pill" data-state="thread_empty">撮合记录为空</button><button class="pill" data-state="save_fail">保存失败</button><button class="pill" data-state="loading">加载中</button><button class="pill" data-state="error">报错</button></div><div class="frame" id="frame-no_candidate" data-frame="no_candidate"><h4>暂无候选企业</h4><p class="empty">该商机还没有候选供给方。可以点下面的按钮手动挑一家。</p><button class="btn primary" id="addCandidate">手动添加候选</button><p id="candTip" class="err"></p></div><div class="frame" id="frame-thread_empty" data-frame="thread_empty"><h4>撮合记录为空</h4><p class="empty">还没有任何引荐与反馈记录。</p></div><div class="frame" id="frame-save_fail" data-frame="save_fail"><h4>保存失败</h4><p class="err">保存失败：网络超时（错误码 NET_TIMEOUT）。已保留你填写的内容，可直接重试。</p><div class="kv"><dt>商机标题</dt><dd><input id="keepTitle" value="示例·新能源电池材料上游原料对接"></dd><dt>需求描述</dt><dd><input id="keepDesc" value="需在 30 天内找到磷酸铁锂前驱体的稳定供应方，月需求约 40 吨，要求可提供批次检测报告。"></dd></div><p><button class="btn primary" id="retrySave">重试保存</button></p><p class="m">输入内容保留判定：<span id="keepState">已保留 2 个字段</span></p></div><div class="frame" id="frame-loading" data-frame="loading"><h4>加载中</h4><p class="empty">正在加载商机详情…</p></div><div class="frame" id="frame-error" data-frame="error"><h4>报错</h4><p class="err">加载失败：商机不存在或已关闭。请返回列表重试。</p><p><button class="btn" id="backList">返回商机看板</button></p></div></div>
+  </div>
+</div>
+<div class="modal" id="excludeModal">
+  <div class="box">
+    <h4>排除候选：<span id="excludeTarget"></span></h4>
+    <p>请选择排除原因（必填）：</p>
+    <div id="reasonBox"><label><input type="radio" name="reason" value="匹配度不足"> 匹配度不足</label><br><label><input type="radio" name="reason" value="对方已婉拒"> 对方已婉拒</label><br><label><input type="radio" name="reason" value="地域不符"> 地域不符</label><br><label><input type="radio" name="reason" value="资质不符"> 资质不符</label><br></div>
+    <p id="excludeTip" class="err"></p>
+    <p><button class="btn primary" id="excludeConfirm">确认排除</button>
+       <button class="btn" id="excludeCancel">取消</button></p>
+  </div>
+</div>
+
+<script>window.__DATA__ = {"can_edit": {"owner": true, "collab": true, "other": false}, "readonly_hint": "仅负责员工可编辑", "exclude_hint": "请先选择排除原因", "stage_seq": ["洽谈中", "已匹配", "已约见", "已成交"], "max_candidates": 5, "exclude_reasons": ["匹配度不足", "对方已婉拒", "地域不符", "资质不符"]};</script>
+<script>
+(function(){
+  var D = window.__DATA__ || {};
+  function q(s,r){return (r||document).querySelector(s);}
+  function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+  // 视角切换：非负责员工时编辑按钮置灰并显示提示
+  qa('[data-viewer]').forEach(function(b){
+    b.addEventListener('click',function(){
+      qa('[data-viewer]').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      var v = b.getAttribute('data-viewer');
+      var ro = !D.can_edit[v];
+      qa('[data-act]').forEach(function(el){
+        if(ro){el.classList.add('dis'); el.setAttribute('disabled','disabled');}
+        else{el.classList.remove('dis'); el.removeAttribute('disabled');}
+      });
+      var hint = q('#roHint');
+      if(ro){hint.style.display='inline'; hint.textContent=D.readonly_hint;}
+      else{hint.style.display='none'; hint.textContent='';}
+      document.body.setAttribute('data-current-viewer', v);
+    });
+  });
+  // 排除：必须先选原因才能确认
+  var modal = q('#excludeModal'), cur=null;
+  qa('[data-exclude]').forEach(function(b){
+    b.addEventListener('click',function(){
+      cur = b.getAttribute('data-exclude');
+      q('#excludeTarget').textContent = cur;
+      qa('input[name=reason]').forEach(function(r){r.checked=false;});
+      q('#excludeTip').textContent='';
+      modal.classList.add('on');
+    });
+  });
+  var okb = q('#excludeConfirm');
+  if(okb) okb.addEventListener('click',function(){
+    var picked = qa('input[name=reason]').filter(function(r){return r.checked;})[0];
+    if(!picked){ q('#excludeTip').textContent = D.exclude_hint; return; }
+    var row = q('[data-cand="'+cur+'"]');
+    if(row){ row.setAttribute('data-cand-status','已排除');
+             q('[data-cand-status-text]',row).textContent='已排除（'+picked.value+'）'; }
+    modal.classList.remove('on');
+    document.body.setAttribute('data-last-excluded', cur);
+  });
+  var cb = q('#excludeCancel');
+  if(cb) cb.addEventListener('click',function(){ modal.classList.remove('on'); });
+  // 状态帧切换
+  qa('[data-state]').forEach(function(b){
+    b.addEventListener('click',function(){
+      qa('[data-state]').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      qa('.frame').forEach(function(f){f.classList.remove('on');});
+      var t = q('#frame-'+b.getAttribute('data-state'));
+      if(t) t.classList.add('on');
+    });
+  });
+  // 推进阶段
+  qa('[data-advance]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var el = q('#stageText');
+      var seq = D.stage_seq, i = seq.indexOf(el.textContent);
+      if(i>=0 && i+1<seq.length){ el.textContent = seq[i+1]; }
+      document.body.setAttribute('data-stage', el.textContent);
+    });
+  });
+  // 添加候选：手动添加后重算候选数
+  var addb = q('#addCandidate');
+  if(addb) addb.addEventListener('click',function(){
+    var box = q('#candBody');
+    var n = qa('[data-cand]',box).length + 1;
+    if(n > D.max_candidates){ q('#candTip').textContent='已达上限 '+D.max_candidates+' 家'; return; }
+    var tr = document.createElement('tr');
+    tr.setAttribute('data-cand','手动新增'+n);
+    tr.setAttribute('data-cand-status','候选');
+    tr.innerHTML = '<td>手动新增'+n+'</td><td><span class="tag">需求互补</span></td>'+
+      '<td data-cand-status-text>候选</td><td>—</td>';
+    box.appendChild(tr);
+    document.body.setAttribute('data-cand-count', String(qa('[data-cand]',box).length));
+  });
+})();
+</script>
+</body></html>

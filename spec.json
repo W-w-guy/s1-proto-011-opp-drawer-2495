@@ -1,0 +1,253 @@
+{
+ "pid": 2495,
+ "code": "S1-PROTO-011",
+ "title": "商机详情抽屉原型：候选供给方、引荐与撮合记录（WB-OPP-DRAWER /opportunities/:id）",
+ "engine_rel": "pkg/engine.py",
+ "render_rel": "pkg/page.py",
+ "extras": "",
+ "csv": "",
+ "coverage_csv": "",
+ "md": "",
+ "id_col": "",
+ "cols": [],
+ "scale": "5 个区域 / 6 个基本信息字段 / 4 家候选企业 / 4 类撮合记录节点 / 3 种视角画板 / 5 种状态帧 / 52 条断言",
+ "intro": "本包为「商机详情抽屉 WB-OPP-DRAWER（/opportunities/:id）」的可点击原型：720px 宽抽屉、单文件静态 HTML（断网双击可用）。含基本信息 6 字段、候选供给方 4 家（每家带员工手动标注的匹配理由，可引荐或排除，排除须选原因）、撮合记录时间线 4 类节点、参与人、附件共 5 个区域；三种视角（负责员工/协作员工/非负责员工）各一份独立画板，非负责员工只读；5 种状态帧（暂无候选企业、撮合记录为空、保存失败、加载中、报错），其中「暂无候选」提供手动添加候选出口、「保存失败」保留已填输入。本原型不展示任何自动匹配打分。",
+ "coverage_title": "",
+ "nondeterministic_note": "页面为静态 HTML，数据为脚本内固定常量，无随机、无外部请求、不读系统时间（基准日固定为 2026-03-02）；同一脚本在任何机器重跑产出字节级一致。",
+ "fiction": "全部企业名、联系人与业务员姓名均为虚构（统一以「示例」前缀标识），商机编号 OPP-DEMO-0001 与日期、附件均为虚构；不含真实企业与个人信息，交付物中不出现客户名称。",
+ "rules": [
+  "页面编号 WB-OPP-DRAWER，路径 /opportunities/:id，抽屉宽 720px，中保真线框。",
+  "五个区域名称与工单逐字一致：基本信息、候选供给方、撮合记录、参与人、附件。",
+  "基本信息 6 字段：商机标题、需求方企业与联系人、需求类型、需求描述、期望完成时间、来源。",
+  "来源三种取值：会员提交 / 员工登记 / 活动收集。",
+  "候选供给方最多 5 家，每家带员工手动标注的匹配理由；可引荐或排除，排除必须选原因。",
+  "撮合记录时间线四类节点：引荐时间、双方反馈、约见安排、结果。",
+  "权限：非负责员工只读，四个编辑动作置灰并显示「仅负责员工可编辑」。",
+  "状态帧 5 种：暂无候选企业（提供手动添加候选）、撮合记录为空、保存失败（保留输入）、加载中、报错。",
+  "不展示任何自动匹配打分。"
+ ],
+ "pages": [
+  {
+   "id": "index",
+   "title": "主原型：五个区域 + 候选区 + 时间线（负责员工视角）",
+   "frame": "main"
+  },
+  {
+   "id": "viewer_other",
+   "title": "只读画板：非负责员工视角，四个编辑动作置灰",
+   "frame": "readonly"
+  },
+  {
+   "id": "state_no_candidate",
+   "title": "状态帧：暂无候选企业空态（含手动添加候选出口）",
+   "frame": "no_candidate"
+  },
+  {
+   "id": "state_thread_empty",
+   "title": "状态帧：撮合记录为空",
+   "frame": "thread_empty"
+  }
+ ],
+ "states": [
+  "no_candidate",
+  "thread_empty",
+  "save_fail",
+  "loading",
+  "error"
+ ],
+ "shots": [],
+ "interactions": [
+  {
+   "id": "I1",
+   "trigger": "点击视角切换（负责员工/协作员工/非负责员工）",
+   "effect": "非负责员工时四个编辑动作置灰并显示「仅负责员工可编辑」"
+  },
+  {
+   "id": "I2",
+   "trigger": "点击候选行的「排除」",
+   "effect": "弹出排除确认层，未选原因时确认不放行"
+  },
+  {
+   "id": "I3",
+   "trigger": "选中一个排除原因后点「确认排除」",
+   "effect": "该候选状态变为「已排除（原因）」"
+  },
+  {
+   "id": "I4",
+   "trigger": "点击「推进阶段」",
+   "effect": "阶段按 洽谈中→已匹配→已约见→已成交 前进一级"
+  },
+  {
+   "id": "I5",
+   "trigger": "点击状态帧胶囊",
+   "effect": "切换到对应状态帧画板"
+  },
+  {
+   "id": "I6",
+   "trigger": "在暂无候选空态点「手动添加候选」",
+   "effect": "候选表新增一行，超过 5 家时提示已达上限"
+  }
+ ],
+ "mutations": [
+  [
+   "M1 候选上限 5 改 6（第 6 家不再被判溢出）",
+   "pkg/engine.py",
+   "MAX_CANDIDATES = 5            # 工单：最多 5 家候选企业",
+   "MAX_CANDIDATES = 6            # 工单：最多 5 家候选企业"
+  ],
+  [
+   "M2 排除不再强制选原因（AC2 闸门失效）",
+   "pkg/engine.py",
+   "EXCLUDE_REQUIRES_REASON = True   # 排除必须选原因才能确认（AC2）",
+   "EXCLUDE_REQUIRES_REASON = False   # 排除必须选原因才能确认（AC2）"
+  ],
+  [
+   "M3 只读提示文案改一字（AC3 逐字断言）",
+   "pkg/engine.py",
+   "READONLY_HINT = \"仅负责员工可编辑\"     # 工单原文，AC3 逐字断言",
+   "READONLY_HINT = \"仅负责员工可修改\"     # 工单原文，AC3 逐字断言"
+  ],
+  [
+   "M4 撮合记录区名改成撮合历史（AC1 逐字断言）",
+   "pkg/engine.py",
+   "    (\"thread\", \"撮合记录\"),",
+   "    (\"thread\", \"撮合历史\"),"
+  ],
+  [
+   "M5 参与人区名改成参与者",
+   "pkg/engine.py",
+   "    (\"people\", \"参与人\"),",
+   "    (\"people\", \"参与者\"),"
+  ],
+  [
+   "M6 空态出口从「手动添加候选」改成「取消」",
+   "pkg/engine.py",
+   "NO_CANDIDATE_ACTION = \"手动添加候选\"   # 空态必须提供的出口",
+   "NO_CANDIDATE_ACTION = \"取消\"   # 空态必须提供的出口"
+  ],
+  [
+   "M7 抽屉宽度 720 改 700",
+   "pkg/engine.py",
+   "DRAWER_WIDTH = 720",
+   "DRAWER_WIDTH = 700"
+  ],
+  [
+   "M8 非负责员工也允许编辑（AC3 失效）",
+   "pkg/engine.py",
+   "CAN_EDIT = {VIEWER_OWNER: True, VIEWER_COLLAB: True, VIEWER_OTHER: False}",
+   "CAN_EDIT = {VIEWER_OWNER: True, VIEWER_COLLAB: True, VIEWER_OTHER: True}"
+  ],
+  [
+   "M9 撮合记录少一类节点（结果被删）",
+   "pkg/engine.py",
+   "THREAD_KINDS = [\"引荐时间\", \"双方反馈\", \"约见安排\", \"结果\"]",
+   "THREAD_KINDS = [\"引荐时间\", \"双方反馈\", \"约见安排\"]"
+  ],
+  [
+   "M10 保存失败帧状态名改「保存出错」",
+   "pkg/engine.py",
+   "    (\"save_fail\", \"保存失败\"),",
+   "    (\"save_fail\", \"保存出错\"),"
+  ],
+  [
+   "M11 阶段序列少一级（已约见被删）",
+   "pkg/engine.py",
+   "STAGE_SEQ = [\"洽谈中\", \"已匹配\", \"已约见\", \"已成交\"]",
+   "STAGE_SEQ = [\"洽谈中\", \"已匹配\", \"已成交\"]"
+  ],
+  [
+   "M12 空原因不再被拦（闸门内部判定失效）",
+   "pkg/engine.py",
+   "    if not reason:",
+   "    if False:"
+  ],
+  [
+   "M13 溢出计算恒返回 0（上限形同虚设）",
+   "pkg/engine.py",
+   "    return max(0, candidate_count(cands) - MAX_CANDIDATES)",
+   "    return 0"
+  ],
+  [
+   "M14 来源三种取值删成两种（活动收集被删）",
+   "pkg/engine.py",
+   "SOURCE_LABELS = [\"会员提交\", \"员工登记\", \"活动收集\"]",
+   "SOURCE_LABELS = [\"会员提交\", \"员工登记\"]"
+  ]
+ ],
+ "acs": [
+  [
+   "AC1",
+   "基本信息、候选区、撮合记录、参与人、附件 5 个区域均可见",
+   "基本信息、候选区、撮合记录、参与人、附件 5 个区域均可见 —— 两条独立验证路径：路径一从渲染后 HTML 切出全部 section 取区域名，路径二不看页面、直接比对工单字面量清单 WANT_SECTIONS。逐对象：5 个区域名逐字逐序断言（基本信息／候选供给方／撮合记录／参与人／附件），基本信息 6 字段逐个、撮合记录 4 类节点逐个、候选区 4 家逐个。边界：恰好 5 个区域且两两不同（不是同一块复制五次）。反证：区域名改一字后必须判不等；把「撮合记录」改成「撮合历史」后 SUMMARY 变 51/52（变异 M4 实测抓到）。",
+   "python tools/verify.py   # 看 [PASS] AC1 共 12 条",
+   [
+    "[PASS] AC1",
+    "[FAIL] AC1"
+   ]
+  ],
+  [
+   "AC2",
+   "对候选企业点「排除」时必须选择原因才能确认（附录屏）",
+   "对候选企业点「排除」时必须选择原因才能确认 —— 两条独立验证路径：路径一是 engine 闸门函数 exclude_blocked 的返回值，路径二是不依赖它、直接扫渲染后的 HTML 里排除弹层是否列出 4 个必选原因且前端 JS 含同一道闸门。逐对象：4 个排除原因逐个断言在页面上可选。边界：恰好空原因被拦、合法原因放行、非法原因被拦三种取值都测。反证：把 EXCLUDE_REQUIRES_REASON 关掉后空原因不再被拦（证明断言接在闸门上）；把该常量改 False 后 SUMMARY 变 50/52（变异 M2 实测抓到）。",
+   "python tools/verify.py   # 看 [PASS] AC2 共 5 条",
+   [
+    "[PASS] AC2",
+    "[FAIL] AC2"
+   ]
+  ],
+  [
+   "AC3",
+   "非负责员工视角下编辑按钮置灰并显示「仅负责员工可编辑」",
+   "非负责员工视角下编辑按钮置灰并显示「仅负责员工可编辑」 —— 两条独立验证路径：路径一分别渲染负责员工与协作员工与 非负责员工三份 HTML 比对，路径二直接读 engine 的 CAN_EDIT 表与工单字面量 WANT_CAN_EDIT 比对。逐对象：4 个编辑动作在两个视角下逐个断言（负责员工 4 个都可点、非负责员工 4 个都带 dis class 且有 disabled 属性）。边界：负责员工视角该提示必须是 display:none（不是恒定显示）。反证：把非负责员工的 CAN_EDIT 改 True 后 SUMMARY 变 50/52（变异 M8 实测抓到）；提示文案改一字后变 51/52（变异 M3 实测抓到）。",
+   "python tools/verify.py   # 看 [PASS] AC3 共 5 条",
+   [
+    "[PASS] AC3",
+    "[FAIL] AC3"
+   ]
+  ],
+  [
+   "AC4",
+   "暂无候选空态、撮合记录为空、保存失败 3 种状态各有一帧画板",
+   "暂无候选空态、撮合记录为空、保存失败 3 种状态各有一帧画板 —— 两条独立验证路径：路径一从 HTML 里抓 frame 区块与 h4 标题，路径二比对工单字面量 WANT_STATE_LABELS。逐对象：5 种状态帧逐个断言在 DOM（含工单点名的 3 种），名称逐字逐序相等。边界：暂无候选帧必须提供「手动添加候选」出口、保存失败帧必须保留两个输入字段并给出错误码 NET_TIMEOUT。反证：空态出口改「取消」后变 51/52（M6）、状态名改「保存出错」后变 51/52（M10），均实测抓到。",
+   "python tools/verify.py   # 看 [PASS] AC4 共 6 条",
+   [
+    "[PASS] AC4",
+    "[FAIL] AC4"
+   ]
+  ]
+ ],
+ "deliverables": [
+  [
+   "docs/index.html",
+   "单文件可点击原型（5 区域 + 候选引荐/排除 + 5 状态帧），零外链，断网双击可用"
+  ],
+  [
+   "docs/viewer_owner.html / viewer_collab.html / viewer_other.html",
+   "三种视角独立画板（非负责员工只读态可直接看，不依赖 JS）"
+  ],
+  [
+   "docs/state_no_candidate.html / state_thread_empty.html",
+   "两个数据态独立画板"
+  ],
+  [
+   "docs/INTERACTION.md",
+   "交互说明（5 区域、候选规则、权限矩阵、状态帧、独立画板清单）"
+  ],
+  [
+   "docs/ELEMENTS.md",
+   "元素清单与字段说明"
+  ],
+  [
+   "pkg/ pkg 与 tools/",
+   "渲染引擎与 8 个自检工具（gen/verify/pytest/mutate/inject/build_docs/pii_scan/make_zip）"
+  ]
+ ],
+ "deps": [
+  "Python 3.11+（标准库即可跑 gen / verify / pytest / mutate / inject）",
+  "无需浏览器、无需数据库；页面为纯静态 HTML"
+ ],
+ "gates": [
+  "断言对象是渲染后的 HTML 文本与 engine 规则常量，不读数据层——预检只读 HTML，读数据层会出现「数据对、页面没渲染」的假绿",
+  "禁止类断言（不展示自动匹配打分）每条正则先自证能命中违规样例，再断言页面 0 命中"
+ ]
+}
