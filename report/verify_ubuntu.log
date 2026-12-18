@@ -1,21 +1,33 @@
 === Ubuntu verification log ===
 OS: Ubuntu 24.04.5 LTS
 Python: Python 3.12.3
-Commit: 84c72df87253137628ae7d73e837406b589d65c2
-sha256sum -c: OK 40 / FAIL 0
+Commit: 4485972a8a70c672908db21ea961639e3994b135
+Subject: drop _mut_tmp.json leftover (pii scanned 40->39 both platforms); refresh win logs + dist zip
+
+--- 0) sha256sum -c SHA256SUMS.txt ---
+tools/verify.py: OK
+OK count: 41  FAIL: 0
 
 --- 1) tools/gen.py ---
-WROTE docs/index.html 13929 bytes
-WROTE docs/viewer_owner.html 13929 bytes
-WROTE docs/viewer_collab.html 13929 bytes
-WROTE docs/viewer_other.html 14013 bytes
-WROTE docs/state_no_candidate.html 12623 bytes
-WROTE docs/state_thread_empty.html 13272 bytes
-WROTE docs/INTERACTION.md 2555 bytes
-WROTE docs/ELEMENTS.md 542 bytes
+WROTE docs/index.html 23828 bytes
+WROTE docs/viewer_owner.html 23828 bytes
+WROTE docs/viewer_collab.html 24177 bytes
+WROTE docs/viewer_other.html 24176 bytes
+WROTE docs/state_no_candidate.html 22675 bytes
+WROTE docs/state_thread_empty.html 23153 bytes
+WROTE docs/state_save_fail.html 23843 bytes
+WROTE docs/INTERACTION.md 5464 bytes
+WROTE docs/ELEMENTS.md 921 bytes
 sections=5 candidates=4 thread=4 frames=5
 
+--- 1b) gen 幂等：重跑 gen 后校验和仍 0 条不一致 ---
+sums after gen: OK=41 FAIL=0
+
 --- 2) tools/verify.py ---
+/home/a/v2495rw/pkg/checks.py:357: SyntaxWarning: invalid escape sequence '\s'
+  ("匹配度\s*\d+", "匹配度 92"),
+/home/a/v2495rw/pkg/checks.py:359: SyntaxWarning: invalid escape sequence '\d'
+  ("\d+\s*分匹配", "87 分匹配"),
 [PASS] AC1 五个区域逐个出现在 DOM，名称与工单逐字逐序相等 实测=['基本信息', '候选供给方', '撮合记录', '参与人', '附件'] 期望=['基本信息', '候选供给方', '撮合记录', '参与人', '附件']
 [PASS] AC1 五个区域标题两两不同（不是同一块复制五次） 标题集合=['基本信息', '候选供给方', '撮合记录', '参与人', '附件']（须 5 个互异）
 [PASS] AC1 反向对照：区域名改一字后必须判不等 改后=撮合记录改
@@ -33,11 +45,20 @@ sections=5 candidates=4 thread=4 frames=5
 [PASS] AC2 非法原因被拦住 返回=排除原因不在清单内：随便写
 [PASS] AC2 前端 JS 也断言这道闸门（两条独立路径） JS 含 exclude_hint 提示与 reason 选择
 [PASS] AC2 反向对照：关掉闸门后空原因不再被拦（证明断言有判别力） 关闸门后返回=None
+[PASS] AC2 附录屏：docs/shots/ac2_exclude_reason_gate.gif 在包内且是真 GIF（GIF8 魔数、体积 > 20KB） 字节=161329 魔数=b'GIF89a'
+[PASS] AC3 页面上编辑类按钮恰好 4 个，data-act 逐位等于 edit/advance/followup/close（无重复的关闭商机） 实测=['edit', 'advance', 'followup', 'close'] 期望=['edit', 'advance', 'followup', 'close']
 [PASS] AC3 负责员工视角：4 个编辑动作逐个可点（无 disabled） 实测=[('编辑基本信息', '可点'), ('推进阶段', '可点'), ('添加跟进记录', '可点'), ('关闭商机', '可点')]
 [PASS] AC3 非负责员工视角：4 个编辑动作逐个置灰且带 disabled 属性 实测=[('编辑基本信息', '置灰'), ('推进阶段', '置灰'), ('添加跟进记录', '置灰'), ('关闭商机', '置灰')]
+[PASS] AC3 协作员工视角：4 个编辑动作逐个置灰且带 disabled 属性（协作员工不是负责员工） 实测=[('编辑基本信息', '置灰'), ('推进阶段', '置灰'), ('添加跟进记录', '置灰'), ('关闭商机', '置灰')]
+[PASS] AC3 非负责员工视角：全部 data-mut 按钮逐个置灰（含引荐/排除/手动添加候选/添加协作员工/重试保存） 实测 15 个：[('编辑基本信息', '置灰'), ('推进阶段', '置灰'), ('添加跟进记录', '置灰'), ('关闭商机', '置灰'), ('引荐', '置灰'), ('排除', '置灰'), ('引荐', '置灰'), ('排除', '置灰'), ('引荐', '置灰'), ('排除', '置灰'), ('引荐', '置灰'), ('排除', '置灰'), ('添加协作员工', '置灰'), ('手动添加候选', '置灰'), ('重试保存', '置灰')]
+[PASS] AC3 协作员工视角：全部 data-mut 按钮逐个置灰（同上） 实测 15 个：[('编辑基本信息', '置灰'), ('推进阶段', '置灰'), ('添加跟进记录', '置灰'), ('关闭商机', '置灰'), ('引荐', '置灰'), ('排除', '置灰'), ('引荐', '置灰'), ('排除', '置灰'), ('引荐', '置灰'), ('排除', '置灰'), ('引荐', '置灰'), ('排除', '置灰'), ('添加协作员工', '置灰'), ('手动添加候选', '置灰'), ('重试保存', '置灰')]
+[PASS] AC3 负责员工视角：全部 data-mut 按钮都可点（反向对照：不是一律置灰） 实测 15 个：[('编辑基本信息', '可点'), ('推进阶段', '可点'), ('添加跟进记录', '可点'), ('关闭商机', '可点'), ('引荐', '可点'), ('排除', '可点'), ('引荐', '可点'), ('排除', '可点'), ('引荐', '可点'), ('排除', '可点'), ('引荐', '可点'), ('排除', '可点'), ('添加协作员工', '可点'), ('手动添加候选', '可点'), ('重试保存', '可点')]
 [PASS] AC3 非负责员工视角显示「仅负责员工可编辑」 页面含=True 期望=仅负责员工可编辑
+[PASS] AC3 协作员工视角同样显示「仅负责员工可编辑」 页面含=True 期望=仅负责员工可编辑
 [PASS] AC3 负责员工视角不显示该提示（不是恒定显示） 负责员工视角 roHint 为 display:none
-[PASS] AC3 三个视角的可编辑性逐个判定，与工单一致（非负责员工只读） 实测={'owner': True, 'collab': True, 'other': False} 期望={'owner': True, 'collab': True, 'other': False}
+[PASS] AC3 三个视角的可编辑性逐个判定，与工单一致（非负责员工只读，协作员工同样只读） 实测={'owner': True, 'collab': False, 'other': False} 期望={'owner': True, 'collab': False, 'other': False}
+[PASS] AC3 切换视角的 JS 按同一份 CAN_EDIT 表切换全部 data-mut 按钮（applyViewer 遍历 [data-mut]） JS 含 [data-mut] / applyViewer / D.can_edit 三处
+[PASS] AC3 只读权限态截图：docs/shots/viewer_other_readonly.png 在包内且是真 PNG（宽高 >= 800x600） 尺寸=(1440, 1288) 字节=95482
 [PASS] AC4 5 种状态帧逐个在 DOM（含工单点名的 3 种） 实测=['no_candidate', 'thread_empty', 'save_fail', 'loading', 'error'] 期望=['no_candidate', 'thread_empty', 'save_fail', 'loading', 'error']
 [PASS] AC4 五种状态帧名称与工单逐字逐序相等 实测=['暂无候选企业', '撮合记录为空', '保存失败', '加载中', '报错'] 期望=['暂无候选企业', '撮合记录为空', '保存失败', '加载中', '报错']
 [PASS] AC4 工单点名状态帧存在：no_candidate 帧=no_candidate
@@ -46,6 +67,26 @@ sections=5 candidates=4 thread=4 frames=5
 [PASS] AC4 暂无候选空态提供「手动添加候选」出口 页面含=True 期望=手动添加候选
 [PASS] AC4 保存失败帧保留输入（两个输入框都带原值） 保留字段=keepTitle,keepDesc
 [PASS] AC4 保存失败帧给出错误码 错误码=NET_TIMEOUT
+[PASS] AC4 独立画板 state_no_candidate.html：候选区默认直接显示「暂无候选企业」与「手动添加候选」 候选区含 data-empty=no_candidate → 暂无候选企业=True / 手动添加候选=True
+[PASS] AC4 独立画板 state_thread_empty.html：撮合记录区默认直接显示「撮合记录为空」 撮合记录区含 data-empty=thread_empty → 撮合记录为空=True
+[PASS] AC4 独立画板 state_save_fail.html：保存失败帧默认展开且保留两个输入与错误码 NET_TIMEOUT 默认展开=True 保留字段=keepTitle,keepDesc
+[PASS] AC4 状态画板默认可见的状态不依赖 JS（data-empty 块无 display:none） 无 display:none
+[PASS] 引荐 候选区每家都有「引荐」按钮（4 家逐个，data-refer 挂候选名） 引荐按钮=4 个，候选=4 家
+[PASS] 引荐 JS 已接线：绑 data-refer + 弹确认层 #referModal + 确认后状态改为「已引荐」并新增「引荐时间」记录 data-refer / #referModal / refer_status / refer_record_kind 均在页面
+[PASS] 引荐 engine 常量与工单口径一致（已引荐 / 新增节点类别=引荐时间） 实测状态=已引荐 节点=引荐时间 期望=已引荐/引荐时间
+[PASS] 引荐 docs/INTERACTION.md 写明点了以后的效果（已引荐 + 撮合记录新增引荐时间） INTERACTION.md 含 引荐/确认引荐/已引荐=True
+[PASS] 跟进 engine 常量与工单口径一致（新增节点类别=双方反馈） 实测=双方反馈 期望=双方反馈
+[PASS] 参与人 engine 常量与工单口径一致（入口文案=添加协作员工） 实测=添加协作员工 期望=添加协作员工
+[PASS] 参与人 页面有「添加协作员工」入口（#addCollab）与弹层 #collabModal / 输入 #collabName 入口=True 弹层=True 输入=True
+[PASS] 参与人 JS 已接线：确认后 peopleList 追加「协作员工：姓名」 JS 含 collabName / peopleList / collab_empty_hint
+[PASS] 参与人 docs/INTERACTION.md 写明添加协作员工的入口与效果 INTERACTION.md 协作员工提及 9 次
+[PASS] 操作 JS 逐个绑定了 4 个 data-act 键（edit / advance / followup / close） 页面按钮 + JS 选择器逐个存在：{'edit': True, 'advance': True, 'followup': True, 'close': True}
+[PASS] 操作 编辑基本信息：弹层 #editModal 含 6 个字段输入 + 保存回写（data-edit 6 个） data-edit 输入=6 个
+[PASS] 操作 添加跟进记录：弹层 #followModal 含输入 #followText + 保存 #followConfirm followModal/followText/followConfirm 均在页面
+[PASS] 操作 关闭商机：弹层 #closeModal 含确认 #closeConfirm，确认后阶段变为「已关闭」 closeModal/closeConfirm/stage_terminal 均在页面
+[PASS] 操作 推进阶段：JS 绑 [data-act="advance"] 且页面确有该按钮（旧代码绑在 data-advance 上但无元素） advance 按钮=1 个
+[PASS] 操作 四个动作的弹层/效果元素都在 DOM（editModal/followModal/closeModal 三弹层） 三弹层全在=True
+[PASS] 操作 docs/INTERACTION.md 有四个编辑动作的效果表 INTERACTION.md 四个动作逐个出现=True
 [PASS] 约束：禁止正则 '匹配度\\s*\\d+' 能命中违规样例（先自证有判别力） 样例='匹配度 92' 命中=True
 [PASS] 约束：禁止正则 '(匹配|推荐)得分' 能命中违规样例（先自证有判别力） 样例='推荐得分' 命中=True
 [PASS] 约束：禁止正则 '\\d+\\s*分匹配' 能命中违规样例（先自证有判别力） 样例='87 分匹配' 命中=True
@@ -54,7 +95,6 @@ sections=5 candidates=4 thread=4 frames=5
 [PASS] 约束：页面不含自动匹配打分（正则 '(匹配|推荐)得分' 零命中） 命中=无
 [PASS] 约束：页面不含自动匹配打分（正则 '\\d+\\s*分匹配' 零命中） 命中=无
 [PASS] 约束：页面不含自动匹配打分（正则 'score' 零命中） 命中=无
-[PASS] 附加：抽屉宽度 720px（工单点名） data-width=720（须 720）
 [PASS] 附加：候选数 4 家未超上限 5 候选=4 上限=5 溢出=0
 [PASS] 附加：候选超到 6 家时溢出 1（反证上限有判别力） 6 家溢出=1
 [PASS] 附加：抽屉宽度 720px（工单点名） 页面 data-width=['720'] 期望=720
@@ -69,23 +109,40 @@ sections=5 candidates=4 thread=4 frames=5
 [PASS] 附加：末位阶段不再推进 末位=已成交
 [PASS] 附加：已关闭阶段不再推进 已关闭保持
 
-SUMMARY 52/52 PASS
+SUMMARY 80/80 PASS
 
-SUMMARY 52/52 PASS
+SUMMARY 80/80 PASS
 
 --- 3) pytest ---
-tests/test_drawer.py::test_stage_advance PASSED                          [ 83%]
-tests/test_drawer.py::test_candidate_overflow PASSED                     [ 88%]
-tests/test_drawer.py::test_no_match_score_on_page PASSED                 [ 94%]
-tests/test_drawer.py::test_fiction_prefix PASSED                         [100%]
+............................                                             [100%]
+28 passed in 0.30s
 
-============================== 18 passed in 0.23s ==============================
+--- 4) tools/pii_scan.py ---
+scanned=39 hits=0
 
---- 4) tools/mutate.py ---
-[ OK ] M12 空原因不再被拦（闸门内部判定失效） -> 被抓到 ['SUMMARY 51/52 PASS']
-[ OK ] M13 溢出计算恒返回 0（上限形同虚设） -> 被抓到 ['SUMMARY 50/52 PASS']
-[ OK ] M14 来源三种取值删成两种（活动收集被删） -> 被抓到 ['SUMMARY 51/52 PASS']
-MUTATION PASS（14/14 被抓到）
+--- 5) tools/e2e.py（浏览器可选，Ubuntu 无 playwright → UNAVAILABLE）---
+UNAVAILABLE: 本机起不了 Edge/Chromium 无头浏览器（BrowserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge
+Run "playwright install msedge"）——未运行
 
---- 5) 重跑 gen 后校验和 ---
-bad=0
+--- 6) tools/mutate.py ---
+[OK] 原件必须全绿 rc=0
+[ OK ] M1 候选上限 5 改 6（第 6 家不再被判溢出） -> 被抓到 ['SUMMARY 78/80 PASS']
+[ OK ] M2 排除不再强制选原因（AC2 闸门失效） -> 被抓到 ['SUMMARY 78/80 PASS']
+[ OK ] M3 只读提示文案改一字（AC3 逐字断言） -> 被抓到 ['SUMMARY 78/80 PASS']
+[ OK ] M4 撮合记录区名改成撮合历史（AC1 逐字断言） -> 被抓到 ['SUMMARY 79/80 PASS']
+[ OK ] M5 参与人区名改成参与者 -> 被抓到 ['SUMMARY 79/80 PASS']
+[ OK ] M6 空态出口从「手动添加候选」改成「取消」 -> 被抓到 ['SUMMARY 78/80 PASS']
+[ OK ] M7 抽屉宽度 720 改 700 -> 被抓到 ['SUMMARY 79/80 PASS']
+[ OK ] M8 非负责员工也允许编辑（AC3 失效） -> 被抓到 ['SUMMARY 77/80 PASS']
+[ OK ] M9 撮合记录少一类节点（结果被删） -> 被抓到 ['SUMMARY 79/80 PASS']
+[ OK ] M10 保存失败帧状态名改「保存出错」 -> 被抓到 ['SUMMARY 79/80 PASS']
+[ OK ] M11 阶段序列少一级（已约见被删） -> 被抓到 ['SUMMARY 78/80 PASS']
+[ OK ] M12 空原因不再被拦（闸门内部判定失效） -> 被抓到 ['SUMMARY 79/80 PASS']
+[ OK ] M13 溢出计算恒返回 0（上限形同虚设） -> 被抓到 ['SUMMARY 78/80 PASS']
+[ OK ] M14 来源三种取值删成两种（活动收集被删） -> 被抓到 ['SUMMARY 79/80 PASS']
+[ OK ] M15 协作员工也允许编辑（只读口径回退） -> 被抓到 ['SUMMARY 77/80 PASS']
+[ OK ] M16 引荐后候选状态改成「已推荐」（引荐口径失效） -> 被抓到 ['SUMMARY 78/80 PASS']
+[ OK ] M17 引荐新增的节点类别改成「引荐记录」（撮合记录口径失效） -> 被抓到 ['SUMMARY 79/80 PASS']
+[ OK ] M18 跟进记录的节点类别改成「跟进记录」（撮合记录口径失效） -> 被抓到 ['SUMMARY 79/80 PASS']
+[ OK ] M19 添加协作员工入口文案改成「添加成员」 -> 被抓到 ['SUMMARY 79/80 PASS']
+MUTATION PASS（19/19 被抓到）
