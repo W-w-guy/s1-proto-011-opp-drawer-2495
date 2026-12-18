@@ -1,4 +1,7 @@
 _*
+!__init__.py
+!**/__init__.py
+!**/__main__.py
 __pycache__/
 .pytest_cache/
 *.pyc
