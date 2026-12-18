@@ -1,0 +1,17 @@
+=== Windows E2E (tools/e2e.py, real headless Edge via playwright) ===
+[PASS] E2E 排除 点排除弹出确认层；未选原因点确认被拦住（提示原文 + 候选状态未变） modal_on=True tip='请先选择排除原因' status='候选'
+[PASS] E2E 排除 选了原因才确认成功（候选状态变为 已排除（原因）） status='已排除' text='已排除（匹配度不足）'
+[PASS] E2E 引荐 点引荐弹出确认层，确认后候选变已引荐且撮合记录新增一条「引荐时间」 modal_on=True status='已引荐' thread 4->5 last_kind='引荐时间'
+[PASS] E2E 编辑基本信息 弹层打开，保存后页面标题回写为新值 before='示例·新能源电池材料上游原料对接' after='示例·已编辑的商机标题'
+[PASS] E2E 推进阶段 点击后阶段从 洽谈中 前进到 已匹配 before='洽谈中' after='已匹配'
+[PASS] E2E 添加跟进记录 空内容被拦，填写后撮合记录新增一条「双方反馈」 modal=True tip='请填写跟进记录内容' thread 5->6 kind='双方反馈'
+[PASS] E2E 关闭商机 确认弹层 → 确认后阶段变为「已关闭」 modal=True stage='已关闭'
+[PASS] E2E 添加协作员工 空姓名被拦，填姓名后参与人列表新增一条 err='请填写协作员工姓名' people 2->3
+[PASS] E2E 视角切换 非负责员工：全部 data-mut 按钮置灰（可点 0 个）并显示提示 total=15 disabled=15 disclass=15 enabled=0 hint='仅负责员工可编辑'
+[PASS] E2E 视角切换 协作员工：同样全部置灰（协作员工不是负责员工） enabled=0
+[PASS] E2E 视角切换 切回负责员工：全部按钮恢复可点（反向对照：不是一律置灰） enabled=15 / total=15
+[PASS] E2E 全程无 JS 报错 errors=无
+[PASS] E2E 空态画板 state_no_candidate.html：候选区默认显示「暂无候选企业」，点「手动添加候选」新增一行 visible=True rows 0->1
+[PASS] E2E 空态画板 state_thread_empty.html：撮合记录区默认显示「撮合记录为空」 visible=True
+[PASS] E2E 状态画板 state_save_fail.html：保存失败帧默认展开且保留两个输入 visible=True
+E2E SUMMARY 15/15 PASS
