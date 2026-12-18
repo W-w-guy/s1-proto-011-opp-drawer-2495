@@ -11,7 +11,7 @@
 | 种子 | 不适用（无随机数生成器） |
 | 重跑命令 | `python tools/gen.py` |
 | 产出规模 | 5 个区域 / 6 个基本信息字段 / 4 家候选企业 / 4 类撮合记录节点 / 3 种视角画板 / 6 个独立状态画板页（含 save_fail）/ 5 种状态帧 / 1 张只读态截图 + 1 段 AC2 录屏 / 78 条断言 / 28 条 pytest 用例 |
-| PII 扫描 | `python tools/pii_scan.py` → `scanned=40 hits=0`（手机号 / 邮箱 / 身份证 / 银行卡 四类正则） |
+| PII 扫描 | `python tools/pii_scan.py` → `scanned=39 hits=0`（手机号 / 邮箱 / 身份证 / 银行卡 四类正则） |
 
 ## 虚构声明
 
