@@ -32,11 +32,13 @@ def main():
     # 三个视角各一份独立画板：买家不点 JS 也能直接看到只读态
     for v in (E.VIEWER_OWNER, E.VIEWER_COLLAB, E.VIEWER_OTHER):
         w(os.path.join(DOCS, "viewer_%s.html" % v), P.render(viewer=v))
-    # 两个数据态各一份（候选为空 / 撮合记录为空）
+    # 三个数据态各一份独立画板，直接显示在对应区域里（不点状态胶囊也能看到）
     w(os.path.join(DOCS, "state_no_candidate.html"),
-      P.render(viewer=E.VIEWER_OWNER, cands=[]))
+      P.render(viewer=E.VIEWER_OWNER, cands=[], state="no_candidate"))
     w(os.path.join(DOCS, "state_thread_empty.html"),
-      P.render(viewer=E.VIEWER_OWNER, thread=[]))
+      P.render(viewer=E.VIEWER_OWNER, thread=[], state="thread_empty"))
+    w(os.path.join(DOCS, "state_save_fail.html"),
+      P.render(viewer=E.VIEWER_OWNER, state="save_fail"))
 
     w(os.path.join(DOCS, "INTERACTION.md"), R.interaction_md())
     w(os.path.join(DOCS, "ELEMENTS.md"), R.elements_md())

@@ -48,6 +48,18 @@ EXCLUDE_HINT = "请先选择排除原因"
 # ---- 权限 ----
 READONLY_HINT = "仅负责员工可编辑"     # 工单原文，AC3 逐字断言
 EDIT_ACTIONS = ["编辑基本信息", "推进阶段", "添加跟进记录", "关闭商机"]
+# 四个编辑动作在页面上的 data-act 取值（与 EDIT_ACTIONS 逐位对应）
+EDIT_ACTION_KEYS = ["edit", "advance", "followup", "close"]
+
+# ---- 引荐 / 跟进 / 协作员工（工单点名：可引荐、可添加协作员工） ----
+REFER_DONE_STATUS = "已引荐"           # 引荐确认后候选状态
+REFER_RECORD_KIND = "引荐时间"         # 引荐确认后撮合记录新增的节点类别
+REFER_RECORD_AT = "2026-03-02 17:00"   # 固定基准日下的引荐时间（可复现）
+FOLLOWUP_RECORD_KIND = "双方反馈"      # 跟进记录写入撮合记录的节点类别
+FOLLOWUP_RECORD_AT = "2026-03-02 17:30"
+FOLLOWUP_EMPTY_HINT = "请填写跟进记录内容"
+COLLAB_ADD_LABEL = "添加协作员工"      # 参与人区的入口
+COLLAB_EMPTY_HINT = "请填写协作员工姓名"
 
 # ---- 状态帧：工单点名 3 种，另加油载与报错两种 ----
 STATE_FRAMES = [
@@ -73,8 +85,9 @@ VIEWER_OWNER = "owner"
 VIEWER_COLLAB = "collab"
 VIEWER_OTHER = "other"
 VIEWER_LABELS = {VIEWER_OWNER: "负责员工", VIEWER_COLLAB: "协作员工", VIEWER_OTHER: "非负责员工"}
-# 只有负责员工与协作员工可编辑；非负责员工只读（AC3）
-CAN_EDIT = {VIEWER_OWNER: True, VIEWER_COLLAB: True, VIEWER_OTHER: False}
+# ★ 只有负责员工可编辑；协作员工与非负责员工都是只读（工单：非负责员工只读，
+#   提示「仅负责员工可编辑」——协作员工不是负责员工，所以这里也是 False）。
+CAN_EDIT = {VIEWER_OWNER: True, VIEWER_COLLAB: False, VIEWER_OTHER: False}
 
 
 def base_opportunity():

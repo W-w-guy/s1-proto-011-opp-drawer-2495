@@ -57,10 +57,11 @@ def readme(spec, n_verify):
          "## 一条命令复跑", "", "```",
          "python tools/gen.py             # 重新生成 docs/ 下全部交付物",
          "python tools/verify.py          # 逐条断言 AC（%d 条），任何一条失败即非零退出" % n_verify,
-         "python -m pytest tests -q       # 用例逐条比对 CSV 期望值",
+         "python -m pytest tests -q       # pytest 用例（断言渲染后的 HTML 与 engine 常量）",
          "python tools/mutate.py          # 变异测试：改坏引擎 %d 处，每处都必须让 verify 变红" % len(spec["mutations"]),
          "python tools/build_docs.py      # 由实跑结果重生成 README / DATA_PROVENANCE / ACCEPTANCE",
-         "python tools/make_zip.py        # 打包 + SHA256SUMS", "```", ""]
+         "python tools/make_zip.py        # 打包 + SHA256SUMS",
+         "python tools/e2e.py [--shots]   # 可选：需本机 Edge/Chromium + playwright，点一遍交互并重出截图与录屏", "```", ""]
     deps = spec.get("deps")
     if deps:
         L += ["## 环境依赖", ""]
@@ -68,13 +69,14 @@ def readme(spec, n_verify):
         L += [""]
     L += ["## 目录", "", "| 路径 | 内容 |", "| --- | --- |",
           "| `%s` | 业务规则引擎 + 示例定义 + 情形编号 |" % spec["engine_rel"],
-          "| `%s` | 逐例 Markdown 渲染 |" % spec["render_rel"]]
+          "| `pkg/page.py` | 服务端渲染抽屉 HTML（五个区域 / 候选表 / 时间线 / 状态帧 / 交互弹层全部写进 DOM） |",
+          "| `pkg/render.py` | 交互说明与元素清单的 Markdown 渲染 |"]
     for path, desc in spec["deliverables"]:
         L.append("| `%s` | %s |" % (path, desc))
     L += ["| `tools/verify.py` | AC 断言器（%d 条，非零退出可接 CI） |" % n_verify,
           "| `tools/mutate.py` | 变异测试（%d 处） |" % len(spec["mutations"]),
           "| `tools/pii_scan.py` | PII 扫描（手机 / 邮箱 / 身份证 / 银行卡） |",
-          "| `report/` | 本次双平台实跑日志（打包时快照，不参与校验和） |", "",
+          "| `report/` | 本次双平台实跑日志快照（随 zip 交付，不列入 SHA256SUMS） |", "",
           "## 口径说明", ""]
     L += ["- " + x for x in spec["rules"]]
     L += [""]
