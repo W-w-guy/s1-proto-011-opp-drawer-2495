@@ -1,11 +1,10 @@
-=== Ubuntu verification log ===
+=== Ubuntu verification log (rework r1) ===
 OS: Ubuntu 24.04.5 LTS
 Python: Python 3.12.3
-Commit: 4485972a8a70c672908db21ea961639e3994b135
-Subject: drop _mut_tmp.json leftover (pii scanned 40->39 both platforms); refresh win logs + dist zip
+Verified commit: 516a5e7692649b360ea67da1bf73cbf338988953  report: add Windows e2e log (real headless browser, 15/15 PASS); repack
+Note: this log lives in report/ (not covered by SHA256SUMS.txt), so the commit adding it is one step after the verified commit; no other file changes.
 
 --- 0) sha256sum -c SHA256SUMS.txt ---
-tools/verify.py: OK
 OK count: 41  FAIL: 0
 
 --- 1) tools/gen.py ---
@@ -19,15 +18,9 @@ WROTE docs/state_save_fail.html 23843 bytes
 WROTE docs/INTERACTION.md 5464 bytes
 WROTE docs/ELEMENTS.md 921 bytes
 sections=5 candidates=4 thread=4 frames=5
-
---- 1b) gen 幂等：重跑 gen 后校验和仍 0 条不一致 ---
 sums after gen: OK=41 FAIL=0
 
 --- 2) tools/verify.py ---
-/home/a/v2495rw/pkg/checks.py:357: SyntaxWarning: invalid escape sequence '\s'
-  ("匹配度\s*\d+", "匹配度 92"),
-/home/a/v2495rw/pkg/checks.py:359: SyntaxWarning: invalid escape sequence '\d'
-  ("\d+\s*分匹配", "87 分匹配"),
 [PASS] AC1 五个区域逐个出现在 DOM，名称与工单逐字逐序相等 实测=['基本信息', '候选供给方', '撮合记录', '参与人', '附件'] 期望=['基本信息', '候选供给方', '撮合记录', '参与人', '附件']
 [PASS] AC1 五个区域标题两两不同（不是同一块复制五次） 标题集合=['基本信息', '候选供给方', '撮合记录', '参与人', '附件']（须 5 个互异）
 [PASS] AC1 反向对照：区域名改一字后必须判不等 改后=撮合记录改
@@ -115,12 +108,12 @@ SUMMARY 80/80 PASS
 
 --- 3) pytest ---
 ............................                                             [100%]
-28 passed in 0.30s
+28 passed in 0.27s
 
 --- 4) tools/pii_scan.py ---
 scanned=39 hits=0
 
---- 5) tools/e2e.py（浏览器可选，Ubuntu 无 playwright → UNAVAILABLE）---
+--- 5) tools/e2e.py (browser not installed on this VM -> UNAVAILABLE; Windows e2e run is in report/e2e_win.log) ---
 UNAVAILABLE: 本机起不了 Edge/Chromium 无头浏览器（BrowserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge
 Run "playwright install msedge"）——未运行
 
